@@ -43,9 +43,9 @@ function mockChara(over = {}) {
         hit_counts: [3, 3, 14],
         motion_speed: 1.0, motion_speed2: 1.1, motion_speed3: 1.2,
         motion_durations: [0.5, 0.6, 0.7],
+        bd_skill: { effects: [] },
       },
     },
-    bd_skill: { effects: [] },
     ...over,
   };
   return { _master: m, id: m.id, name: m.name };

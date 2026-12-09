@@ -14,11 +14,29 @@ test('characters.json schema', () => {
   for (const ch of c) {
     assert.ok(ch.id && ch.name && ch.rarity, `chara id=${ch.id} basic fields`);
     assert.ok(ch.states && Object.keys(ch.states).length >= 1, `chara id=${ch.id} states`);
+    assert.ok(!('bd_skill' in ch) && !('weapon_arts_id' in ch), `chara ${ch.id} 不应有顶层 bd_skill / weapon_arts_id (BD 是 per-state)`);
     for (const [name, st] of Object.entries(ch.states)) {
       assert.ok(st.variant_id, `chara ${ch.id} state ${name} variant_id`);
       assert.ok(st.stats?.max_max_level && st.stats?.max_mature, `chara ${ch.id} state ${name} stats`);
+      const bd = st.bd_skill;
+      assert.ok(bd && bd.name && bd.name === bd.name.trim(), `chara ${ch.id} state ${name} bd_skill.name`);
+      assert.ok(Array.isArray(bd.effects) && bd.cost != null, `chara ${ch.id} state ${name} bd_skill effects/cost`);
     }
   }
+});
+
+test('characters.json: 1141 極弐 的 BD 与通常/改造不同 (per-state)', () => {
+  const c = load('characters.json').find((x) => x.id === 1141);
+  const bd = (s) => c.states[s].bd_skill;
+  const vals = (s) => bd(s).effects.map((e) => e.value);
+  for (const s of ['通常', '改造']) {
+    assert.strictEqual(bd(s).id, 141);
+    assert.strictEqual(bd(s).name, '黒雷イーリス=ブロンテ');
+    assert.deepStrictEqual(vals(s), [3.5, 3.5, 3.5]);
+  }
+  assert.strictEqual(bd('極弐').id, 10141);
+  assert.strictEqual(bd('極弐').name, '獄黑雷ケイオス=ブロンテ');
+  assert.deepStrictEqual(vals('極弐'), [7, 7, 7]);
 });
 
 test('souls.json schema', () => {

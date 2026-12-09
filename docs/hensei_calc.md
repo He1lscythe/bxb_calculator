@@ -169,7 +169,7 @@ HitCount 的加成全是正数 Add 时逐条截断跟顺序无关;Multiply 类 H
 
 ### BD 条数 (bd_count)
 
-`tr.bd_on=ON` 时 bd_skill.effects 当 buff 加入。各 effect 倍率/值 = `value + additional_value × bd_count`:
+`tr.bd_on=ON` 时 bd_skill.effects 当 buff 加入。**bd_skill 按槽的 `tr.state` 取 `states[tr.state].bd_skill`**(極弐 的 BD 与通常不同、如 1141 buff 3.5 倍 → 7 倍;见 schema.md 3.1)。各 effect 倍率/值 = `value + additional_value × bd_count`:
 - `bd_count` 来自 hensei BD toggle 右侧输入框(`tr.bd_count`、默认 = `bd_skill.cost`、范围 0..bdCapMax)。
 - 例 天業剣クリーフォート bd effect `value=20.48, additional_value=1.36`,bd_count=7 → 20.48 + 1.36×7 = 30.00。
 - 游戏里这个 count 是 `BeforeBlazeCount` = use_all BD 放出瞬间的剑炎槽数;
@@ -496,7 +496,7 @@ UI 侧:魔装 section 是唯一「存在性动态」的一块 —— 216/657 的
 | `masou` (其它) | s4a / s5a / s4h | Mul / Add | HP-curve 前缀 (Vitality_/RemHP_/Break_/FellDown_) 或 Attack / Defense 以外的 parameter — 以 `-7` 走 client PSV |
 | **LP tier** | **s3 (× Attack)** | Multiply | `opts.lpMult` 入口决定 (computeStats HpCheck / computeStatsBlaze LpCheck) |
 | `chara_skill` | s4a (Mul) / s5a (Add) | Mul / Add | chara state.weapon_skills |
-| `bd_skill` | s4c / s5c | Mul / Add | tr.bd_on=true 时 chara.bd_skill.effects (range=Single 只留攻速 / ダメ上限) |
+| `bd_skill` | s4c / s5c | Mul / Add | tr.bd_on=true 时 chara.states[tr.state].bd_skill.effects (range=Single 只留攻速 / ダメ上限) |
 | `crystal` | s4a / s5a | Mul / Add | 装备 crystal (`crystalEffectiveValue` lv/weight/purity) |
 | `bg` | s4a / s5a | Mul / Add | 装备 bg.skills (画 / 技能的属性·武器限定按装备者判) |
 | `chara_meta` 結婚 | s4a (Mul) | Mul | `tr.marriage`,is_original_skill=true |

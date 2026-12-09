@@ -315,6 +315,7 @@ function charaToWiki(c) {
       basic_info: _basicInfo(sd, c),
       stats: _statsToWiki(sd.stats, sd.hit_counts),
       profile: _profileToWiki(c.profile),
+      bd_skill: _bdSkillToWiki(sd.bd_skill, sd.bd_skill?.cost),
     };
   }
 
@@ -332,7 +333,6 @@ function charaToWiki(c) {
     tags: Array.isArray(c.tags) ? c.tags : [],
     acquisition: c.acquisition && typeof c.acquisition === 'object' && !Array.isArray(c.acquisition) ? c.acquisition : {},  // chara_revise (altema 入手方法)
     states: wikiStates,
-    bd_skill: _bdSkillToWiki(c.bd_skill, c.bd_skill?.cost),
     omoide: [],
   };
 }

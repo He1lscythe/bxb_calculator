@@ -389,17 +389,18 @@ export function collectEffects(team, targetSlotIdx, ctx, opts = {}) {
     }
 
     // 1b. bd_skill.effects (tr.bd_on=true 时激活、BD 释放后队伍 buff)
-    // 不考虑伤害公式 (IsBlaze gate)、只把 effects 当普通 buff 加入
-    if (trSlot.bd_on && cMaster.bd_skill?.effects) {
+    // 不考虑伤害公式 (IsBlaze gate)、只把 effects 当普通 buff 加入;BD 按 state 取 (極弐 与通常不同)
+    const bd = state?.bd_skill;
+    if (trSlot.bd_on && bd?.effects) {
       // BD 条数: buff 倍率/值 = value + additional_value × bdCount (默认 bdCount = bd_skill.cost、hensei UI 可调 0..bdCapMax)
-      const bdCount = trSlot.bd_count != null ? trSlot.bd_count : (cMaster.bd_skill.cost ?? 0);
-      for (const eff of cMaster.bd_skill.effects) {
+      const bdCount = trSlot.bd_count != null ? trSlot.bd_count : (bd.cost ?? 0);
+      for (const eff of bd.effects) {
         // range=Single 的 BD buff 进的是 IndividualBuff 池、只有 MotionSpeed / ダメ上限 查它;
         // 攻防 / BK / 転速 查的 BuffSkillValue 只认 range=All
         if (eff.range === 'Single' && !_BD_SINGLE_PARAMS.has(baseParameter(eff.parameter))) continue;
         const scaled = (eff.value || 0) + (eff.additional_value || 0) * bdCount;
         pushEff(slot.chara, i, 'bd_skill', eff, {
-          srcName: eff.description || cMaster.bd_skill.name || 'BD',
+          srcName: eff.description || bd.name || 'BD',
           valueOverride: scaled,
         });
       }

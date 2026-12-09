@@ -32,10 +32,9 @@ function mockChara(over = {}) {
           initial_speed: 9, max_speed: 22, max_mature: 60, initial_max_level: 60,
           max_max_level: 250, max_lp: 9, initial_slot: 3,
         },
-        weapon_skills: [], hit_counts: [3, 3, 14],
+        weapon_skills: [], hit_counts: [3, 3, 14], bd_skill: { effects: [] },
       },
     },
-    bd_skill: { effects: [] },
     ...over,
   };
   return { _master: m, id: m.id, name: m.name };
@@ -203,9 +202,9 @@ test('chara-adapter: 分式 value_scaling → wiki effect bairitu_scaling 数字
       '通常': {
         variant_id: 101, stats: {}, hit_counts: [1, 1, 1],
         weapon_skills: [{ id: 9001, name: 's', parameter: 'Attack', math_type: 'Multiply', value: 1.0, value_scaling: '0.3/60' }],
+        bd_skill: { effects: [] },
       },
     },
-    bd_skill: { effects: [] },
   };
   const wiki = adaptCharaList([raw], [])[0];
   const eff = wiki.states['通常'].skills[0].effects[0];
@@ -220,9 +219,9 @@ test('chara-adapter: HitCount 分式 value_scaling → hit_per_stage_scaling 数
       '通常': {
         variant_id: 101, stats: {}, hit_counts: [1, 1, 1],
         weapon_skills: [{ id: 9002, name: 'h', parameter: 'HitCount', math_type: 'Addition', value: 0, value_scaling: '1/2' }],
+        bd_skill: { effects: [] },
       },
     },
-    bd_skill: { effects: [] },
   };
   const wiki = adaptCharaList([raw], [])[0];
   const eff = wiki.states['通常'].skills[0].effects[0];

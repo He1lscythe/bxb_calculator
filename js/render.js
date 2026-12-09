@@ -222,7 +222,6 @@ export const renderDetail = (c) => {
     )
     .join('');
 
-  const bdSection = c.bd_skill?.name ? renderBDCard(c.bd_skill) : '';
   // omoide 数据 lazy fetch (data/omoide/{base_id}.json)、不预先判 hasOmoide
   //   master chara.omoide=[] (无该字段)、真实数据在实测采集的 data/omoide/*.json、所以按钮永远显示、
   //   modal 内 fetch 失败显示 "(なし)" — 由 omoide-view.js 处理
@@ -267,7 +266,6 @@ export const renderDetail = (c) => {
       </div>
       ${tagsHtml ? `<div class="ch-row"><div class="chara-tags">${tagsHtml}</div></div>` : ''}
     </div>
-    ${bdSection}
     <div class="state-tabs">${tabs}</div>
     ${contents}`;
 };
@@ -289,6 +287,9 @@ const _deletedSkillSet = (c) => {
 const renderStateContent = (sectionState, stateLabel, chara) => {
   const parts = [];
   const dead = _deletedSkillSet(chara);
+
+  // BD 按 state 各一份 (極弐 名/效果与通常不同)
+  if (sectionState.bd_skill?.name) parts.push(renderBDCard(sectionState.bd_skill));
 
   // --- Skills (base filtered by tombstone + user-added per state) ---
   const baseSkills = sectionState.skills || [];
