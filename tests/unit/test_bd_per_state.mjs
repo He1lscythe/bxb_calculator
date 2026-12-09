@@ -44,8 +44,11 @@ test('chara-spec: BDコスト / BDヒット 排序取 best state (極弐) 的 BD
   assert.strictEqual(CHARA_SPEC.sortFns.__bdhit_max(w2), 10);
 });
 
+// chara_revise.json 只在 data-staging (main 上 gitignore),revise 也不改 BD → 传 []
+const real1141 = () => adaptCharaList(load('characters.json'), []).find((x) => x._master.id === 1141);
+
 test('真实数据 1141: wiki shape 各 state 的 BD 名/说明', () => {
-  const c = adaptCharaList(load('characters.json'), load('chara_revise.json')).find((x) => x._master.id === 1141);
+  const c = real1141();
   for (const s of ['通常', '改造']) {
     assert.strictEqual(c.states[s].bd_skill.name, '黒雷イーリス=ブロンテ');
     assert.match(c.states[s].bd_skill.effect_text, /3\.5倍$/);
@@ -55,7 +58,7 @@ test('真实数据 1141: wiki shape 各 state 的 BD 名/说明', () => {
 });
 
 test('真实数据 1141: hensei BD ON 攻撃力 通常/改造 ×3.5、極弐 ×7', () => {
-  const c = adaptCharaList(load('characters.json'), load('chara_revise.json')).find((x) => x._master.id === 1141);
+  const c = real1141();
   const empty = () => ({ chara: null, soul: null, bg: null, masou: null, crystals: [], tr: mkTr() });
   const atk = (state, bd_on) => {
     const tr = { ...mkTr(), state, level: 1, jukudo: 1, bd_on };
