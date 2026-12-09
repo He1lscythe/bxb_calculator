@@ -1489,7 +1489,8 @@
           : '';
         // 末尾「好感 + BD」行：仅当 chara 有 omoide 或 bd_skill 时显示
         const hasOmoide = Array.isArray(chara._omoide_slots) && chara._omoide_slots.length > 0;
-        const hasBd = !!(chara.bd_skill && chara.bd_skill.name);
+        const bdSkill = chara.states?.[tr.state]?.bd_skill;
+        const hasBd = !!bdSkill?.name;
         const equipped = _omoideEquippedCount(chara, tr);
         const total = (chara._omoide_slots || []).length;
         const aff = Math.floor(+tr.affinity || 0);
@@ -1502,7 +1503,7 @@
         <button class="tr-btn" style="font-size:11px;padding:3px 8px" onclick="openOmoideModal(${i})">編集</button>
       </div>`
           : '';
-        const bdCount = tr.bd_count != null ? tr.bd_count : (chara.bd_skill?.cost ?? 0);
+        const bdCount = tr.bd_count != null ? tr.bd_count : (bdSkill?.cost ?? 0);
         const bdCapMaxN = Math.floor(_lastTrace[i]?.bdCapMax ?? 9);
         const bdHtml = hasBd
           ? min`
@@ -3248,26 +3249,6 @@
               `<div class="dm-state-content" data-state="${s}">${renderDMState(c.states[s], s, c)}</div>`,
           )
           .join('');
-        const bdSection = c.bd_skill?.name
-          ? min`
-    <div class="dm-section">
-      <div class="dm-section-title">ブレイズドライブ</div>
-      <div class="dm-bd-card">
-        <div class="dm-bd-label">BD SKILL${c.bd_skill.cost != null ? ` &nbsp; コスト ${c.bd_skill.cost}` : ''}</div>
-        <div class="dm-bd-name">${escHtml(c.bd_skill.name)}</div>
-        <div class="dm-bd-eff">${escHtml(c.bd_skill.effect_text || '')}</div>
-        ${
-          c.bd_skill.duration || c.bd_skill.bdhit > 1
-            ? min`
-          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
-            ${c.bd_skill.duration ? `<span class="bd-dur-tag">${escHtml(c.bd_skill.duration)}</span>` : ''}
-            ${c.bd_skill.bdhit > 1 ? `<span class="bd-hit-tag">${c.bd_skill.bdhit}連</span>` : ''}
-          </div>`
-            : ''
-        }
-      </div>
-    </div>`
-          : '';
         const tagsHtml = (c.tags || [])
           .map((s) => `<span class="bd-sp-tag bd-sp-${s}">${CHARA_TAG[s] || s}</span>`)
           .join('');
@@ -3285,7 +3266,6 @@
         ${tagsHtml ? `<div class="dm-chara-tags" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${tagsHtml}</div>` : ''}
       </div>
     </div>
-    ${bdSection}
     <div class="dm-state-tabs">${tabs}</div>
     ${contents}`;
       };
@@ -3299,8 +3279,29 @@
           .forEach((d) => d.classList.toggle('active', d.dataset.state === label));
       };
 
+      const renderDMBD = (bd) => min`
+    <div class="dm-section">
+      <div class="dm-section-title">ブレイズドライブ</div>
+      <div class="dm-bd-card">
+        <div class="dm-bd-label">BD SKILL${bd.cost != null ? ` &nbsp; コスト ${bd.cost}` : ''}</div>
+        <div class="dm-bd-name">${escHtml(bd.name)}</div>
+        <div class="dm-bd-eff">${escHtml(bd.effect_text || '')}</div>
+        ${
+          bd.duration || bd.bdhit > 1
+            ? min`
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+            ${bd.duration ? `<span class="bd-dur-tag">${escHtml(bd.duration)}</span>` : ''}
+            ${bd.bdhit > 1 ? `<span class="bd-hit-tag">${bd.bdhit}連</span>` : ''}
+          </div>`
+            : ''
+        }
+      </div>
+    </div>`;
+
       export const renderDMState = (state, stateLabel, chara) => {
         const parts = [];
+        // BD 按 state 各一份 (極弐 名/效果与通常不同)
+        if (state.bd_skill?.name) parts.push(renderDMBD(state.bd_skill));
         const dead = new Set(
           chara && Array.isArray(chara._deleted_skills) ? chara._deleted_skills : [],
         );

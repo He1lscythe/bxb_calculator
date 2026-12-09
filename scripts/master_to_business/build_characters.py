@@ -7,8 +7,7 @@ state 名按 evolve_count: 0=通常 / 1=改造 / 2=極弐 (内部 evolve_name �
 - variant_id (= weapons.id 6 位)
 - stats (initial_/max_ × 5 项 + max_mature/initial_max_level/max_max_level/max_lp)
 - weapon_skills[] 透传 (含 value_scaling 从 wiki aux 按 name 匹配补)
-
-bd_skill 提到顶层 (跨 state 共享、来自 weapons[0].weapon_arts 内嵌)。
+- bd_skill (该 variant 自己的 weapon_arts;極弐 的 BD 名/效果与通常不同、arts_id 多为 通常+10000)
 
 omoide / tags 留空 (plan 决策、待未来实测)。
 omoide_rarity (思い出レア度 1-5、5=限定SS) 从实测 data/omoide/{base_id}.json 推;
@@ -153,7 +152,7 @@ def build_skills(weapon_skills, wiki_scaling, warnings, ctx_id):
 
 
 def build_bd_skill(weapon_arts, weapon_arts_suffix, wiki_scaling, warnings, ctx_id):
-    """weapons.weapon_arts → bd_skill (顶层、跨 state 共享)。
+    """weapons.weapon_arts → bd_skill (每个 state 各一份)。
     bd_skill.name 用 weapons.weapon_arts_suffix (master weapon_arts.name 通常是空字符串)。
     """
     if not weapon_arts:
@@ -179,8 +178,8 @@ def build_bd_skill(weapon_arts, weapon_arts_suffix, wiki_scaling, warnings, ctx_
             "duration_value": e.get("duration_value"),
             "effect_id": e.get("effect_id"),
         })
-    # bd name: 优先 weapon_arts_suffix (真正 BD 技名)、fallback weapon_arts.name
-    bd_name = weapon_arts_suffix or weapon_arts.get("name") or ""
+    # bd name: 优先 weapon_arts_suffix (真正 BD 技名)、fallback weapon_arts.name;1620 改造带尾部空格
+    bd_name = (weapon_arts_suffix or weapon_arts.get("name") or "").strip()
     bd_scaling = wiki_scaling.get(bd_name, 0.0) if bd_name else 0.0
     return {
         "id": weapon_arts.get("id"),
@@ -286,11 +285,9 @@ def build():
                 "attack_hits": v.get("attack_hits"),
                 "reach_id": v.get("reach_id"),
                 "size": v.get("size"),
+                "bd_skill": build_bd_skill(v.get("weapon_arts"), v.get("weapon_arts_suffix"),
+                                           wiki_scaling, warnings, v.get("id")),
             }
-
-        # bd_skill: 用 v0 (通常) 的 weapon_arts + weapon_arts_suffix (BD 技名)
-        bd_skill = build_bd_skill(v0.get("weapon_arts"), v0.get("weapon_arts_suffix"),
-                                  wiki_scaling, warnings, v0.get("id"))
 
         # chara-level meta — tags 字段已迁到 chara_revise.json (deepApply 注入)、master 不含
         chara_name = v0.get("base_name") or v0.get("name")
@@ -310,12 +307,10 @@ def build():
             "guard_cost": v0.get("guard_cost"),
             "hit_rate_rank": v0.get("hit_rate_rank"),
             "evade_rate_rank": v0.get("evade_rate_rank"),
-            "weapon_arts_id": v0.get("weapon_arts_id"),
             "omoide": [],        # 待 Phase 8 实测
             "omoide_rarity": omoide_rarity.get(bid) or v0.get("rarity"),
             "profile": build_profile(v0),    # Phase 6.2 profile 面板
             "states": states,
-            "bd_skill": bd_skill,
         })
 
     # 按 base_id 排序便于 diff 稳定

@@ -27,6 +27,7 @@ import {
 // mock helpers
 // ============================================================
 function mockChara(over = {}) {
+  const { bd_skill = { effects: [] }, ...rest } = over;
   const m = {
     id: 1001, name: 'TEST', rarity: 4,
     element_id: 1, weapon_type_id: 1,
@@ -44,10 +45,10 @@ function mockChara(over = {}) {
         },
         weapon_skills: [],
         hit_counts: [3, 3, 14],
+        bd_skill,
       },
     },
-    bd_skill: { effects: [] },
-    ...over,
+    ...rest,
   };
   return { _master: m, id: m.id, name: m.name };
 }
@@ -449,6 +450,17 @@ test('computeStats: BD OFF → bd_skill.effects 不加', () => {
   const ctx = buildCtx(slots);
   const r = computeStats(c, ctx.team[0].tr, 0, ctx);
   assert.strictEqual(r.stats['攻撃力'], 13000);
+});
+test('computeStats: BD 按 tr.state 取 (極弐 与通常不同、如 1141 3.5倍 → 7倍)', () => {
+  const atkBd = (v) => ({ cost: 5, effects: [{ parameter: 'Attack', math_type: 'Multiply', value: v, range: 'All' }] });
+  const c = mockChara({ bd_skill: atkBd(3.5) });
+  c._master.states['極弐'] = { ...c._master.states['通常'], bd_skill: atkBd(7) };
+  const run = (state) => {
+    const ctx = buildCtx([{ chara: c, tr: { ...mkTr(), state, level: 250, jukudo: 60, bd_on: true } }, null, null]);
+    return computeStats(c, ctx.team[0].tr, 0, ctx).stats['攻撃力'];
+  };
+  assert.strictEqual(run('通常'), 13000 * 3.5);
+  assert.strictEqual(run('極弐'), 13000 * 7);
 });
 test('computeStats: HP-curve Vitality_Attack hp=50 → ×0.5 衰减', () => {
   const c = mockChara({

@@ -186,7 +186,6 @@ wiki 5 值 `condition` enum 在 master 拆成多字段：
   "guard_cost": 2,
   "hit_rate_rank": 0,
   "evade_rate_rank": 0,
-  "weapon_arts_id": 691,
   "omoide": [],                     // 留空 = view-only 不展示 (实际数据在 data/omoide/{base_id}.json)
   "omoide_rarity": 4,               // 思い出レア度 1-5 (5=限定SS)、build_characters 从 data/omoide 的 ダメージ上限UP ★ 数推 (skill 10000138..10000134 = ★1..★5);没 omoide 文件 → fallback 魔剣 rarity (1-4、SS 一律当非限定 SS)。魔剣页 / hensei「思い出レア度」filter 用
   "profile": {                      // 角色 profile (age/cv/height/...)、跨 state 不变
@@ -235,24 +234,31 @@ wiki 5 值 `condition` enum 在 master 拆成多字段：
       "attack_count": 3,
       "attack_hits": "3,3,14",
       "reach_id": 3,
-      "size": 1
+      "size": 1,
+      "bd_skill": {                   // 该 variant 的 weapons.weapon_arts 内嵌 (per-state、见下)
+        "id": 691,                    // weapon_arts_id
+        "name": "...",                // weapons.weapon_arts_suffix (strip)
+        "cost": 3,                    // WeaponArtsCost
+        "hit_count": 16,              // WeaponArtsHitCount
+        "range": "All",
+        "value": 0.8, "value_scaling": 0.0, "additional_value": 33.0,
+        "use_all": true, "clip_id": 176,
+        "description": "...",
+        "effects": [...]
+      }
     },
     "改造": { ... },                  // EVOLVE_COUNT[1]
     "極弐": { ... }                   // EVOLVE_COUNT[2] (optional)
-  },
-
-  "bd_skill": {                       // weapons.weapon_arts 内嵌 → 顶层 (跨 state 共享)
-    "name": "...",
-    "cost": 3,                        // WeaponArtsCost
-    "hit_count": 16,                  // WeaponArtsHitCount
-    "range": "All",
-    "value": 0.8, "value_scaling": 0.0, "additional_value": 33.0,
-    "use_all": true, "clip_id": 176,
-    "description": "...",
-    "effects": [...]
   }
 }
 ```
+
+**BD 是 per-state 的**(2026-12-08 起;之前错当成跨 state 共享、只存了通常那份到顶层 `bd_skill`):
+- 極弐 的 BD 和通常**全部不同**(355/355,05-23 最早快照起即如此):`weapon_arts_id` 多为 通常 + 10000(1141:141 → 10141)、BD 名必不同;
+  其中 220 把只有名字不同、135 把效果也不同(说明 123 / effects 109 / 伤害倍率 70 / hit 16 / cost 2;如 1141 buff 3.5 倍 → 7 倍)。
+- 通常 ↔ 改造 基本相同，特例:1114(通常是隐藏的「わからない…」)、1637(改造是《解錠不可》占位、描述乱码)、1620(改造 suffix 带尾部空格、build 时 strip)。
+- 1353 三个 state 同 `weapon_arts_id`=353,但 suffix(BD 名)極弐 不同 —— BD 名在 weapons 层、不在 weapon_arts 层。
+- 前端一律按 state 取:hensei 用槽的 `tr.state`、魔剣页 BD 卡片在各 state tab 内、排序(BDコスト / BDhit)用 best state(極弐 > 改造 > 通常)。
 
 ### 3.2 souls.json
 

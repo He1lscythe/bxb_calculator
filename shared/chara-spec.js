@@ -88,10 +88,11 @@ const maxHit = (c) => {
 };
 
 const maxBdhit = (c) => {
-  if (c.bd_skill?.bdhit == null) return null;
+  const state = _bestState(c);
+  const bd = state?.bd_skill;
+  if (bd?.bdhit == null) return null;
   let adders = 0,
     mults = 1;
-  const state = _bestState(c);
   for (const sk of state?.skills || []) {
     for (const e of sk.effects || []) {
       if (!(e.bunrui || []).includes(21)) continue;
@@ -104,7 +105,7 @@ const maxBdhit = (c) => {
       else mults *= maxB;
     }
   }
-  return Math.floor((c.bd_skill.bdhit + adders) * mults);
+  return Math.floor((bd.bdhit + adders) * mults);
 };
 
 export const CHARA_SPEC = {
@@ -132,7 +133,7 @@ export const CHARA_SPEC = {
     W: (c) => _profile(c, 'W'),
     H: (c) => _profile(c, 'H'),
     CV: (c) => _profile(c, 'CV'), // 字符串 sort：unicode codepoint 顺序（filter-core 自动按 typeof 切换）
-    BDコスト: (c) => c.bd_skill?.cost ?? null,
+    BDコスト: (c) => _bestState(c)?.bd_skill?.cost ?? null,
     __hit_max: maxHit,
     __bdhit_max: maxBdhit,
   },
